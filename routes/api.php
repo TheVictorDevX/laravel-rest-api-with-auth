@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductController;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -16,13 +17,37 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware('auth:api')->get('/user', function (Request $request) {
-    return $request->user();
-});
+// Route::middleware('auth:api')->get('/user', function (Request $request) {
+//     return $request->user();
+// });
+
+// Route::middleware('auth:sanctum')->get('/user', function () {
+//     Route::get('products/search/{name}',[ProductController::class,'search']);
+// });
+
+// Route::group(['middleware' => ['auth:sanctum']], function () {
+//     Route::get('/products/search/{name}', [ProductController::class,
+//         'search']);
+// });
 
 // Route::get('/products',[ProductController::class,'index']);
 // Route::get('/products/{product}',[ProductController::class,'show']);
 // Route::post('/products',[ProductController::class,'store']);
+// Route::get('products/search/{name}',[ProductController::class,'search']);
 
-Route::apiResource('products',ProductController::class);
-Route::get('products/search/{name}',[ProductController::class,'search']);
+// Protected Routes
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/products', [ProductController::class, 'store']);
+    Route::put('/products/{id}', [ProductController::class, 'update']);
+    Route::delete('/products/{id}', [ProductController::class, 'destroy']);
+    Route::post('/logout', [AuthController::class, 'logout']);
+});
+
+// Public Routes
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/{id}', [ProductController::class, 'show']);
+Route::get('products/search/{name}', [ProductController::class, 'search']);
+
+// Auth Routes
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
